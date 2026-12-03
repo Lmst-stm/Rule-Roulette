@@ -166,13 +166,11 @@ publishing {
     }
 }
 
-tasks.matching { it.name == 'renameJar' }.configureEach {
-    if (it instanceof JavaExec) {
-        it.javaLauncher.set(javaToolchains.launcherFor {
-            languageVersion = JavaLanguageVersion.of(17)
-        })
-        it.jvmArgs '-Dfile.encoding=UTF-8', '-Dsun.jnu.encoding=UTF-8'
-    }
+tasks.matching { it.name == 'renameJar' }.configureEach { task ->
+    task.javaLauncher.set(project.javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    })
+    task.preferToolchainJvm.set(true)
 }
 
 tasks.withType(JavaCompile).configureEach {
