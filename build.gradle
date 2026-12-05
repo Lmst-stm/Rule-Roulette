@@ -41,6 +41,7 @@ minecraft {
         }
 
         register('client') {
+            workingDir.set(layout.projectDirectory.dir('run-client'))
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
         }
 

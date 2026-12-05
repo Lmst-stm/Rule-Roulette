@@ -17,6 +17,8 @@ server-authoritative.
 - State is stored in `SavedData` and survives server restarts
 - Reproducible seeds, rule locking, forced draws and per-rule disabling
 - TPS guard and entity budget to keep the server stable
+- Optional **visual roulette screen** (client mod): animated reel, current rule,
+  countdown and recent history, opened with `/roulette ui`
 
 ## Requirements
 
@@ -42,6 +44,7 @@ Clients do not need this mod. A Forge client without it can join the server.
 | `/roulette interval <seconds>` | Change the interval (10-3600) |
 | `/roulette reset` | Clear history and round counter |
 | `/roulette seed <long>` | Fix the random seed |
+| `/roulette ui` | Open the visual roulette screen (client mod required) |
 | `/roulette list` | List the rule pool |
 | `/roulette history` | Show recent rules |
 

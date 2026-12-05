@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import lmstmyh.ruleroulette.core.RouletteManager;
+import lmstmyh.ruleroulette.network.RouletteNetwork;
 import lmstmyh.ruleroulette.core.RoulettePreset;
 import lmstmyh.ruleroulette.core.RouletteStatus;
 import lmstmyh.ruleroulette.core.Rule;
@@ -118,6 +119,13 @@ public final class RouletteCommand {
                 .then(Commands.literal("list")
                         .requires(source -> source.hasPermission(2))
                         .executes(RouletteCommand::list))
+                .then(Commands.literal("ui")
+                        .executes(context -> {
+                            net.minecraft.server.level.ServerPlayer player =
+                                    context.getSource().getPlayerOrException();
+                            RouletteNetwork.openUi(player);
+                            return 1;
+                        }))
                 .then(Commands.literal("history")
                         .requires(source -> source.hasPermission(2))
                         .executes(RouletteCommand::history)));
