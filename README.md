@@ -1,53 +1,51 @@
 # Rule Roulette
 
-**规则轮盘** —— 每 N 分钟，服务器随机换一条世界规则：掉落×10、永夜、尸潮、禁合成、岩浆上涨……
-到下一条时自动撤销。零 UI、零客户端依赖、纯服务端权威。
+A server-side Minecraft mod that draws a random world rule every few minutes and
+reverts it when the next rule starts. No GUI, no client mod required, fully
+server-authoritative.
 
-> A server-side Minecraft mod that draws a random world rule every N minutes and
-> reverts it when the next one starts. No GUI, no client mod, no assets.
-
-- Minecraft **1.21.4** / Forge **54.1.x** / Java **21**
-- modid: `ruleroulette`
+- Minecraft **1.21.4** / Forge **54.1.22** / Java **21**
+- mod id: `ruleroulette`
 
 ## Features
 
-- **35 条内置规则**，按难度分四级：EASY 8 / NORMAL 13 / HARD 9 / CHAOS 5
-- **4 个预设**：`casual` / `standard` / `chaos` / `hardcore`，决定权重与节奏
-- **3 种模式**：`interval` 定时 / `manual` 手动 / `escalation` 难度递增
-- 抽取带权重、最近 3 轮冷却、冲突互斥
-- 公告只用原版 title / subtitle / actionbar / 音效
-- 状态存 `SavedData`，停服重启后继续
-- 种子可复现，支持锁下一条、强制抽取、禁用规则
-- TPS 守卫与实体预算，防止规则把服务器拖垮
+- **35 built-in rules** across four difficulty tiers: EASY 8 / NORMAL 13 / HARD 9 / CHAOS 5
+- **Four presets** (`casual`, `standard`, `chaos`, `hardcore`) controlling weights and pacing
+- **Three modes**: `interval` (timed), `manual` (command-driven), `escalation` (debuffs grow every round)
+- Weighted draws with a three-round cooldown and conflict rules
+- Announcements use only vanilla title / subtitle / action bar / sound events
+- State is stored in `SavedData` and survives server restarts
+- Reproducible seeds, rule locking, forced draws and per-rule disabling
+- TPS guard and entity budget to keep the server stable
 
 ## Requirements
 
-| 项 | 版本 |
+| Component | Version |
 | --- | --- |
 | Minecraft | 1.21.4 |
-| Forge | 54.1.x |
+| Forge | 54.1.22 |
 | Java | 21 |
 
-客户端**不需要**安装本模组；只要装了 Forge 即可进入带本模组的服务器。
+Clients do not need this mod. A Forge client without it can join the server.
 
 ## Commands
 
-| 命令 | 说明 |
+| Command | Description |
 | --- | --- |
-| `/roulette status` | 当前规则、剩余时间、种子与轮次 |
-| `/roulette start [preset]` | 开始轮盘 |
-| `/roulette stop` | 停止并撤销当前规则 |
-| `/roulette spin [ruleId]` | 立刻抽一条（可指定） |
-| `/roulette skip` | 跳过当前规则 |
-| `/roulette lock <ruleId> [秒]` | 锁定下一条 |
-| `/roulette unlock` | 解除锁定 |
-| `/roulette interval <秒>` | 调整间隔（10–3600） |
-| `/roulette reset` | 清空历史与轮次 |
-| `/roulette seed <long>` | 固定种子 |
-| `/roulette list` | 规则池（禁用的标 `[disabled]`） |
-| `/roulette history` | 最近规则 |
+| `/roulette status` | Current rule, remaining time, seed and round |
+| `/roulette start [preset]` | Start the roulette |
+| `/roulette stop` | Stop and revert the current rule |
+| `/roulette spin [ruleId]` | Draw a rule now (optionally forced) |
+| `/roulette skip` | Skip the current rule |
+| `/roulette lock <ruleId> [seconds]` | Force the next draw |
+| `/roulette unlock` | Clear the lock |
+| `/roulette interval <seconds>` | Change the interval (10-3600) |
+| `/roulette reset` | Clear history and round counter |
+| `/roulette seed <long>` | Fix the random seed |
+| `/roulette list` | List the rule pool |
+| `/roulette history` | Show recent rules |
 
-`status` 所有人可用，其余需要权限等级 2。
+`status` is available to everyone; the other commands require permission level 2.
 
 ## Configuration
 
@@ -56,10 +54,10 @@
 ```toml
 [general]
 enabled = true
-mode = "INTERVAL"          # INTERVAL / MANUAL / ESCALATION
-preset = "STANDARD"        # CASUAL / STANDARD / CHAOS / HARDCORE
+mode = "INTERVAL"
+preset = "STANDARD"
 intervalSeconds = 300
-disabledRules = []         # e.g. ["ruleroulette:lava_rise"]
+disabledRules = []
 
 [limits]
 maxConcurrentRules = 1
@@ -69,21 +67,21 @@ tpsGuardMspt = 40.0
 
 ## Rule pool
 
-| 类别 | 数量 | 例子 |
+| Category | Count | Examples |
 | --- | --- | --- |
-| BUFF | 12 | 掉落×2/×5、经验×2/×5、疾行、夜视、天降物资 |
-| DEBUFF | 13 | 饥饿加速、禁疗、失明、永夜、怪物强化、岩浆上涨 |
-| NEUTRAL | 10 | 时间加速、雷暴、随机传送、世界收缩、背包洗牌 |
+| Buff | 12 | 2x/5x drops, 2x/5x XP, haste, night vision, item rain |
+| Debuff | 13 | hunger drain, no regen, blindness, eternal night, stronger mobs, lava rise |
+| Neutral | 10 | time warp, storm, random teleport, world shrink, inventory shuffle |
 
-完整清单、权重与时长在游戏内用 `/roulette list` 查看。
+Use `/roulette list` in game for the full pool, weights and durations.
 
 ## Build
 
 ```bash
-./gradlew build          # build/libs/ruleroulette-1.20.1-<version>.jar
-./gradlew runServer      # dev server
-./gradlew runClient      # dev client
+./gradlew build
 ```
+
+The output jar is written to `build/libs/`.
 
 ## License
 
