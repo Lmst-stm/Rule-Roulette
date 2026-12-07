@@ -22,7 +22,7 @@ public class RouletteScreen extends Screen {
     private static final int CELL_GAP = 6;
     private static final int CELLS = 5;
 
-    private static final int COLOR_PANEL = 0xF0121220;
+    private static final int COLOR_PANEL = 0xFF121220;
     private static final int COLOR_PANEL_EDGE = 0xFF3A3A55;
     private static final int COLOR_CELL = 0xFF1C1C2E;
     private static final int COLOR_CELL_EDGE = 0xFF2E2E46;
@@ -43,16 +43,26 @@ public class RouletteScreen extends Screen {
         super(Component.literal("Rule Roulette"));
     }
 
+    private int panelWidth() {
+        return Math.min(PANEL_W, width - 24);
+    }
+
+    private int panelHeight() {
+        return Math.min(PANEL_H, height - 24);
+    }
+
     @Override
     protected void init() {
-        int x0 = (width - PANEL_W) / 2;
-        int y0 = (height - PANEL_H) / 2;
+        int panelW = panelWidth();
+        int panelH = panelHeight();
+        int x0 = (width - panelW) / 2;
+        int y0 = (height - panelH) / 2;
         addRenderableWidget(Button.builder(Component.literal("SPIN"), button -> {
                     RouletteNetwork.CHANNEL.sendToServer(new SpinRequestPacket());
                 })
-                .bounds(x0 + PANEL_W / 2 - 100, y0 + PANEL_H - 32, 90, 20).build());
+                .bounds(x0 + panelW / 2 - 100, y0 + panelH - 30, 90, 20).build());
         addRenderableWidget(Button.builder(Component.literal("CLOSE"), button -> onClose())
-                .bounds(x0 + PANEL_W / 2 + 10, y0 + PANEL_H - 32, 90, 20).build());
+                .bounds(x0 + panelW / 2 + 10, y0 + panelH - 30, 90, 20).build());
 
         if (!started) {
             started = true;
@@ -105,78 +115,93 @@ public class RouletteScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xB0000000);
 
-        int x0 = (width - PANEL_W) / 2;
-        int y0 = (height - PANEL_H) / 2;
-        graphics.fill(x0, y0, x0 + PANEL_W, y0 + PANEL_H, COLOR_PANEL);
-        graphics.fill(x0, y0, x0 + PANEL_W, y0 + 2, COLOR_GOLD);
-        graphics.fill(x0, y0 + PANEL_H - 2, x0 + PANEL_W, y0 + PANEL_H, COLOR_PANEL_EDGE);
-        graphics.fill(x0, y0, x0 + 2, y0 + PANEL_H, COLOR_PANEL_EDGE);
-        graphics.fill(x0 + PANEL_W - 2, y0, x0 + PANEL_W, y0 + PANEL_H, COLOR_PANEL_EDGE);
+        int panelW = panelWidth();
+        int panelH = panelHeight();
+        int x0 = (width - panelW) / 2;
+        int y0 = (height - panelH) / 2;
+        graphics.fill(x0, y0, x0 + panelW, y0 + panelH, COLOR_PANEL);
+        graphics.fill(x0, y0, x0 + panelW, y0 + 2, COLOR_GOLD);
+        graphics.fill(x0, y0 + panelH - 2, x0 + panelW, y0 + panelH, COLOR_PANEL_EDGE);
+        graphics.fill(x0, y0, x0 + 2, y0 + panelH, COLOR_PANEL_EDGE);
+        graphics.fill(x0 + panelW - 2, y0, x0 + panelW, y0 + panelH, COLOR_PANEL_EDGE);
 
         SyncPacket state = RouletteClientState.last();
-        graphics.drawCenteredString(font, "RULE ROULETTE", x0 + PANEL_W / 2, y0 + 14, COLOR_GOLD);
+        graphics.drawCenteredString(font, "RULE ROULETTE", x0 + panelW / 2, y0 + 14, COLOR_GOLD);
         graphics.drawCenteredString(font,
                 state.preset().toUpperCase() + "  ·  " + state.mode().toUpperCase(),
-                x0 + PANEL_W / 2, y0 + 30, COLOR_MUTED);
+                x0 + panelW / 2, y0 + 30, COLOR_MUTED);
 
         renderReel(graphics, state, x0, y0);
 
         ResourceLocation current = state.current();
         String currentName = current == null ? "None" : ruleTitle(current);
         graphics.drawCenteredString(font, "Current: " + currentName,
-                x0 + PANEL_W / 2, y0 + 112, COLOR_TEXT);
+                x0 + panelW / 2, y0 + 112, COLOR_TEXT);
         String timing = state.enabled()
                 ? "Next in " + formatTime(state.remaining()) + "   ·   Round " + state.round()
                 : "Roulette is stopped";
-        graphics.drawCenteredString(font, timing, x0 + PANEL_W / 2, y0 + 128,
+        graphics.drawCenteredString(font, timing, x0 + panelW / 2, y0 + 128,
                 state.enabled() ? COLOR_GREEN : COLOR_RED);
 
         renderHistory(graphics, state, x0, y0);
-        graphics.drawString(font, "seed " + state.seed(), x0 + 12, y0 + PANEL_H - 16,
-                COLOR_MUTED, false);
+        if (panelH >= 250) {
+            graphics.drawString(font, "seed " + state.seed(), x0 + 12, y0 + panelH - 16,
+                    COLOR_MUTED, false);
+        }
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void renderReel(GuiGraphics graphics, SyncPacket state, int x0, int y0) {
+        int panelW = panelWidth();
         List<ResourceLocation> pool = state.pool();
-        int total = CELLS * CELL_W + (CELLS - 1) * CELL_GAP;
-        int startX = x0 + (PANEL_W - total) / 2;
+        int gap = CELL_GAP;
+        int count = CELLS;
+        int cellW = (panelW - 16 - (count - 1) * gap) / count;
+        while (cellW < 44 && count > 3) {
+            count--;
+            cellW = (panelW - 16 - (count - 1) * gap) / count;
+        }
+        cellW = Math.min(cellW, CELL_W);
+        int total = count * cellW + (count - 1) * gap;
+        int startX = x0 + (panelW - total) / 2;
         int y = y0 + 54;
 
-        for (int i = 0; i < CELLS; i++) {
-            int cellX = startX + i * (CELL_W + CELL_GAP);
-            boolean center = i == CELLS / 2;
-            graphics.fill(cellX, y, cellX + CELL_W, y + CELL_H, COLOR_CELL);
+        for (int i = 0; i < count; i++) {
+            int cellX = startX + i * (cellW + gap);
+            boolean center = i == count / 2;
+            graphics.fill(cellX, y, cellX + cellW, y + CELL_H, COLOR_CELL);
             int edge = center ? COLOR_GOLD : COLOR_CELL_EDGE;
-            graphics.fill(cellX, y, cellX + CELL_W, y + 1, edge);
-            graphics.fill(cellX, y + CELL_H - 1, cellX + CELL_W, y + CELL_H, edge);
+            graphics.fill(cellX, y, cellX + cellW, y + 1, edge);
+            graphics.fill(cellX, y + CELL_H - 1, cellX + cellW, y + CELL_H, edge);
             graphics.fill(cellX, y, cellX + 1, y + CELL_H, edge);
-            graphics.fill(cellX + CELL_W - 1, y, cellX + CELL_W, y + CELL_H, edge);
+            graphics.fill(cellX + cellW - 1, y, cellX + cellW, y + CELL_H, edge);
 
             if (pool.isEmpty()) {
-                graphics.drawCenteredString(font, "-", cellX + CELL_W / 2, y + 11, COLOR_MUTED);
+                graphics.drawCenteredString(font, "-", cellX + cellW / 2, y + 11, COLOR_MUTED);
                 continue;
             }
-            int index = Math.floorMod(shownIndex - CELLS / 2 + i, pool.size());
-            String name = fit(ruleTitle(pool.get(index)), CELL_W - 8);
+            int index = Math.floorMod(shownIndex - count / 2 + i, pool.size());
+            String name = fit(ruleTitle(pool.get(index)), cellW - 8);
             int color = center ? COLOR_GOLD : COLOR_TEXT;
-            graphics.drawCenteredString(font, name, cellX + CELL_W / 2, y + 11, color);
+            graphics.drawCenteredString(font, name, cellX + cellW / 2, y + 11, color);
         }
 
         if (spinTicks > 0) {
-            graphics.drawCenteredString(font, "SPINNING...", x0 + PANEL_W / 2, y0 + 92, COLOR_GOLD);
+            graphics.drawCenteredString(font, "SPINNING...", x0 + panelW / 2, y0 + 92, COLOR_GOLD);
         } else {
-            graphics.drawCenteredString(font, "RESULT", x0 + PANEL_W / 2, y0 + 92, COLOR_MUTED);
+            graphics.drawCenteredString(font, "RESULT", x0 + panelW / 2, y0 + 92, COLOR_MUTED);
         }
     }
 
     private void renderHistory(GuiGraphics graphics, SyncPacket state, int x0, int y0) {
+        int panelW = panelWidth();
         int y = y0 + 146;
         graphics.drawString(font, "RECENT", x0 + 12, y, COLOR_MUTED, false);
         List<ResourceLocation> history = state.history();
         int shown = 0;
-        for (int i = history.size() - 1; i >= 0 && shown < 4; i--, shown++) {
+        int maxRows = Math.max(0, (panelHeight() - 150) / 12);
+        for (int i = history.size() - 1; i >= 0 && shown < Math.min(3, maxRows); i--, shown++) {
             String name = fit(ruleTitle(history.get(i)), 380);
             graphics.drawString(font, name, x0 + 20, y + 14 + shown * 12, COLOR_TEXT, false);
         }

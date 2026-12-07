@@ -6,6 +6,8 @@ import lmstmyh.ruleroulette.config.RRConfig;
 import lmstmyh.ruleroulette.core.RouletteManager;
 import lmstmyh.ruleroulette.core.Rules;
 import lmstmyh.ruleroulette.network.RouletteNetwork;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -30,6 +32,7 @@ public final class RuleRoulette {
     public RuleRoulette() {
         Rules.bootstrap();
         RouletteNetwork.register();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> lmstmyh.ruleroulette.client.ClientSetup::init);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RRConfig.SPEC);
         MinecraftForge.EVENT_BUS.register(this);
         LOGGER.info("[RuleRoulette] loaded");
