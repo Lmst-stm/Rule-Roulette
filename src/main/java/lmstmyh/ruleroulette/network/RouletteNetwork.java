@@ -18,7 +18,7 @@ import java.util.List;
 /** Small network channel used only by the optional client UI. */
 public final class RouletteNetwork {
 
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(RuleRoulette.MODID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -32,8 +32,10 @@ public final class RouletteNetwork {
                 SyncPacket::encode, SyncPacket::decode, SyncPacket::handle);
         CHANNEL.registerMessage(id++, SpinRequestPacket.class,
                 SpinRequestPacket::encode, SpinRequestPacket::decode, SpinRequestPacket::handle);
-        CHANNEL.registerMessage(id, OpenUiPacket.class,
+        CHANNEL.registerMessage(id++, OpenUiPacket.class,
                 OpenUiPacket::encode, OpenUiPacket::decode, OpenUiPacket::handle);
+        CHANNEL.registerMessage(id, RequestUiPacket.class,
+                RequestUiPacket::encode, RequestUiPacket::decode, RequestUiPacket::handle);
     }
 
     public static SyncPacket buildSync() {
@@ -43,10 +45,10 @@ public final class RouletteNetwork {
                     List.of(), List.of());
         }
         RouletteStatus status = manager.status();
-        List<ResourceLocation> pool = new ArrayList<>();
+        List<RuleEntry> pool = new ArrayList<>();
         for (Rule rule : RuleRegistry.all()) {
             if (!RouletteManager.isDisabled(rule)) {
-                pool.add(rule.id());
+                pool.add(new RuleEntry(rule.id(), rule.tier().name()));
             }
         }
         ResourceLocation current = status.currentRule() == null ? null : status.currentRule().id();

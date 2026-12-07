@@ -89,5 +89,7 @@
     "command.ruleroulette.interval.ok":  "Roulette interval set to %s s",
     "command.ruleroulette.reset.ok":  "Roulette reset (history/round cleared, new seed)",
     "command.ruleroulette.seed.ok":  "Roulette seed set to %s",
-    "command.ruleroulette.rule.disabled":  "Rule is disabled by config: %s"
+    "command.ruleroulette.rule.disabled":  "Rule is disabled by config: %s",
+    "key.ruleroulette.open_ui":  "Open Rule Roulette",
+    "key.categories.ruleroulette":  "Rule Roulette"
 }

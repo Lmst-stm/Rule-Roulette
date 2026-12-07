@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 /** Server to client snapshot of the roulette state. */
 public record SyncPacket(boolean enabled, String preset, String mode,
                          ResourceLocation current, int remaining, int round, long seed,
-                         List<ResourceLocation> pool, List<ResourceLocation> history) {
+                         List<RuleEntry> pool, List<ResourceLocation> history) {
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeBoolean(enabled);
@@ -28,8 +28,8 @@ public record SyncPacket(boolean enabled, String preset, String mode,
         buf.writeVarInt(round);
         buf.writeLong(seed);
         buf.writeVarInt(pool.size());
-        for (ResourceLocation id : pool) {
-            buf.writeResourceLocation(id);
+        for (RuleEntry entry : pool) {
+            entry.encode(buf);
         }
         buf.writeVarInt(history.size());
         for (ResourceLocation id : history) {
@@ -46,9 +46,9 @@ public record SyncPacket(boolean enabled, String preset, String mode,
         int round = buf.readVarInt();
         long seed = buf.readLong();
         int poolSize = buf.readVarInt();
-        List<ResourceLocation> pool = new ArrayList<>(poolSize);
+        List<RuleEntry> pool = new ArrayList<>(poolSize);
         for (int i = 0; i < poolSize; i++) {
-            pool.add(buf.readResourceLocation());
+            pool.add(RuleEntry.decode(buf));
         }
         int historySize = buf.readVarInt();
         List<ResourceLocation> history = new ArrayList<>(historySize);

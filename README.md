@@ -17,7 +17,7 @@ server-authoritative.
 - State is stored in `SavedData` and survives server restarts
 - Reproducible seeds, rule locking, forced draws and per-rule disabling
 - TPS guard and entity budget to keep the server stable
-- Optional **visual roulette screen** (client mod): animated reel, current rule,
+- Optional **visual roulette screen** (client mod): press **R** or run `/roulette ui`; animated reel, current rule,
   countdown and recent history, opened with `/roulette ui`
 
 ## Requirements

@@ -1,5 +1,6 @@
 package lmstmyh.ruleroulette.client;
 
+import lmstmyh.ruleroulette.network.RuleEntry;
 import lmstmyh.ruleroulette.network.RouletteNetwork;
 import lmstmyh.ruleroulette.network.SpinRequestPacket;
 import lmstmyh.ruleroulette.network.SyncPacket;
@@ -73,13 +74,21 @@ public class RouletteScreen extends Screen {
     }
 
     private void startSpin(SyncPacket state) {
-        List<ResourceLocation> pool = state.pool();
+        List<RuleEntry> pool = state.pool();
         if (pool.isEmpty()) {
             spinTicks = 0;
             return;
         }
-        int index = state.current() == null ? 0 : pool.indexOf(state.current());
-        targetIndex = index < 0 ? 0 : index;
+        int index = 0;
+        if (state.current() != null) {
+            for (int i = 0; i < pool.size(); i++) {
+                if (pool.get(i).id().equals(state.current())) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        targetIndex = index;
         spinTicks = 22;
         shownIndex = targetIndex;
     }
@@ -94,7 +103,7 @@ public class RouletteScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        List<ResourceLocation> pool = RouletteClientState.last().pool();
+        List<RuleEntry> pool = RouletteClientState.last().pool();
         if (spinTicks > 0) {
             spinTicks--;
             if (!pool.isEmpty()) {
@@ -154,7 +163,7 @@ public class RouletteScreen extends Screen {
 
     private void renderReel(GuiGraphics graphics, SyncPacket state, int x0, int y0) {
         int panelW = panelWidth();
-        List<ResourceLocation> pool = state.pool();
+        List<RuleEntry> pool = state.pool();
         int gap = CELL_GAP;
         int count = CELLS;
         int cellW = (panelW - 16 - (count - 1) * gap) / count;
@@ -182,8 +191,9 @@ public class RouletteScreen extends Screen {
                 continue;
             }
             int index = Math.floorMod(shownIndex - count / 2 + i, pool.size());
-            String name = fit(ruleTitle(pool.get(index)), cellW - 8);
-            int color = center ? COLOR_GOLD : COLOR_TEXT;
+            RuleEntry entry = pool.get(index);
+            String name = fit(ruleTitle(entry.id()), cellW - 8);
+            int color = center ? COLOR_GOLD : tierColor(entry.tier());
             graphics.drawCenteredString(font, name, cellX + cellW / 2, y + 11, color);
         }
 
@@ -205,6 +215,15 @@ public class RouletteScreen extends Screen {
             String name = fit(ruleTitle(history.get(i)), 380);
             graphics.drawString(font, name, x0 + 20, y + 14 + shown * 12, COLOR_TEXT, false);
         }
+    }
+
+    private int tierColor(String tier) {
+        return switch (tier) {
+            case "EASY" -> 0xFF7BE07B;
+            case "HARD" -> 0xFFFFB86B;
+            case "CHAOS" -> 0xFFE07B7B;
+            default -> COLOR_TEXT;
+        };
     }
 
     private String ruleTitle(ResourceLocation id) {

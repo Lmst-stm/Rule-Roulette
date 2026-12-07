@@ -89,5 +89,7 @@
     "command.ruleroulette.interval.ok":  "轮盘间隔已设为 %s 秒",
     "command.ruleroulette.reset.ok":  "轮盘已重置（历史与轮次清零，种子已更新）",
     "command.ruleroulette.seed.ok":  "轮盘种子已设为 %s",
-    "command.ruleroulette.rule.disabled":  "该规则已被配置禁用：%s"
+    "command.ruleroulette.rule.disabled":  "该规则已被配置禁用：%s",
+    "key.ruleroulette.open_ui":  "打开规则轮盘",
+    "key.categories.ruleroulette":  "规则轮盘"
 }
